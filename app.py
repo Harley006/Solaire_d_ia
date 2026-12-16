@@ -1,4 +1,7 @@
 import re
+import os
+import base64
+import urllib.parse
 import streamlit as st
 import matplotlib.pyplot as plt
 import moteur
@@ -6,8 +9,57 @@ from moteur import etude_site, devis_excel, PROFILS
 import devises
 from devises import fmt, DEVISES
 
-st.set_page_config(page_title="Micro-réseau solaire hybride", layout="wide")
-st.title("Dimensionnement d'un micro-réseau solaire hybride")
+FOND_SVG = """<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 900' preserveAspectRatio='xMidYMid slice'>
+<defs>
+<linearGradient id='ciel' x1='0' y1='0' x2='0' y2='1'>
+<stop offset='0' stop-color='#0f4c75'/><stop offset='0.55' stop-color='#3a8fc4'/><stop offset='1' stop-color='#f7d58b'/>
+</linearGradient>
+<radialGradient id='soleil'><stop offset='0' stop-color='#fff6d5'/><stop offset='0.35' stop-color='#ffd25a' stop-opacity='0.9'/><stop offset='1' stop-color='#ffd25a' stop-opacity='0'/></radialGradient>
+<linearGradient id='pan' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#1d3f6e'/><stop offset='1' stop-color='#0b1f3a'/></linearGradient>
+</defs>
+<rect width='1600' height='900' fill='url(#ciel)'/>
+<circle cx='1330' cy='170' r='260' fill='url(#soleil)'/>
+<circle cx='1330' cy='170' r='70' fill='#fff3c4'/>
+<path d='M0 640 Q400 590 800 630 T1600 610 V900 H0Z' fill='#2f6b4f' opacity='0.85'/>
+<g fill='url(#pan)' stroke='#9fc3e8' stroke-width='2' opacity='0.92'>
+<polygon points='80,740 330,705 360,775 90,815'/><polygon points='380,700 630,668 660,735 392,770'/>
+<polygon points='680,664 920,636 950,700 692,732'/><polygon points='970,634 1200,610 1228,672 982,700'/>
+<polygon points='1250,608 1470,590 1495,648 1262,672'/>
+<polygon points='40,850 340,815 380,900 40,900'/><polygon points='400,812 700,780 740,880 440,900'/>
+<polygon points='760,778 1060,752 1100,860 800,890'/><polygon points='1120,750 1420,730 1460,830 1160,858'/>
+</g>
+</svg>"""
+
+
+def appliquer_fond():
+    """Fond de page. Pour votre propre image : déposez fond.jpg (ou fond.png) à côté de app.py."""
+    for nom, mime in (("fond.jpg", "image/jpeg"), ("fond.jpeg", "image/jpeg"), ("fond.png", "image/png")):
+        if os.path.exists(nom):
+            with open(nom, "rb") as f:
+                url = f"data:{mime};base64," + base64.b64encode(f.read()).decode()
+            break
+    else:
+        url = "data:image/svg+xml;utf8," + urllib.parse.quote(FOND_SVG)
+    st.markdown(f"""
+    <style>
+    .stApp {{ background: url("{url}") center / cover fixed no-repeat; }}
+    [data-testid="stHeader"] {{ background: transparent; }}
+    [data-testid="stMainBlockContainer"], .block-container {{
+        background: rgba(255, 255, 255, 0.93);
+        border-radius: 16px; padding: 2rem 2.5rem 3rem 2.5rem; margin-top: 1.5rem;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+    }}
+    [data-testid="stMetric"] {{
+        background: #f4f8fc; border: 1px solid #d5e3f1; border-radius: 12px; padding: 0.8rem 1rem;
+    }}
+    h1 {{ color: #0f4c75; }}
+    h2, h3 {{ color: #1b4f78; }}
+    </style>""", unsafe_allow_html=True)
+
+
+st.set_page_config(page_title="Micro-réseau solaire hybride", page_icon="☀️", layout="wide")
+appliquer_fond()
+st.title("☀️ Dimensionnement d'un micro-réseau solaire hybride")
 st.caption("Panneaux + batterie lithium + groupe électrogène. "
            "Estimation indicative, à confirmer par une étude sur site.")
 
@@ -16,7 +68,8 @@ with st.form("saisie"):
     with c1:
         ville = st.text_input("Ville (ex : Libreville, Gabon)", "Libreville, Gabon")
         conso = st.number_input("Consommation (kWh par jour)", min_value=1.0, value=360.0)
-        profil = st.selectbox("Type de site", list(PROFILS))
+        profil = st.selectbox("Type de site", list(PROFILS), index=list(PROFILS).index("village"),
+                              format_func=str.capitalize)
         prix = st.number_input("Prix du diesel (FCFA/L)", min_value=1.0, value=705.0)
     with c2:
         heures = st.slider("Heures de service par jour", 1, 24, 24)
