@@ -1,8 +1,8 @@
-# Micro-réseau solaire hybride : prévision et dimensionnement
+# Micro-réseau solaire hybride : prévision, dimensionnement et gestion du réseau d'alimentation
 
 Outil qui, à partir d'une **ville** et d'une **consommation**, propose un dimensionnement
 (panneaux, onduleurs, batterie lithium, groupe électrogène), un **devis**, le **retour sur
-investissement** et la **prévision solaire**.
+investissement**, la **prévision solaire** et permet de **gérer la source d'alimentation de l'installation**.
 
 ## Lancer en local
 ```
@@ -32,7 +32,7 @@ onduleur pur sinus 2 kW : 120 000 FCFA l'appareil · groupe 7 kVA : 1 100 000 FC
 **Sources à citer dans le rapport** (fournisseurs, dates).
 
 ## Limites
-- La **charge est synthétique** (profils école, dispensaire, village) : estimation indicative, pas un devis ferme.
+- La **charge est synthétique** (profils école, maison, dispensaire, village) : estimation indicative, pas un devis ferme.
 - Les prix sont ceux du Gabon ; seule la **devise d'affichage** change selon le pays (taux en ligne, sinon taux approximatifs à vérifier).
 - La prévision est évaluée sur les **7 derniers jours connus**, pas sur « demain ».
 - Le **pilotage MPC** consomme parfois plus que les règles quand le PV est très surdimensionné : non optimisé.
