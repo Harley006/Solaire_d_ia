@@ -55,12 +55,16 @@ def appliquer_fond():
             break
     else:
         url = "data:image/svg+xml;utf8," + urllib.parse.quote(FOND_SVG)
-    if os.path.exists("bandeau.jpg"):       # photo de bandeau, assombrie pour lire le titre
-        with open("bandeau.jpg", "rb") as f:
-            hero = ("linear-gradient(rgba(0,0,0,0.60), rgba(0,0,0,0.30)), url(\"data:image/jpeg;base64,"
+    # bannière : bandeau.jpg, sinon la photo de fond, sinon le dessin
+    src_hero = next((n for n in ("bandeau.jpg", "fond.jpg") if os.path.exists(n)), None)
+    if src_hero:
+        with open(src_hero, "rb") as f:
+            hero = ("linear-gradient(rgba(0,0,0,0.62), rgba(0,0,0,0.32)), url(\"data:image/jpeg;base64,"
                     + base64.b64encode(f.read()).decode() + "\")")
     else:
         hero = 'url("data:image/svg+xml;utf8,' + urllib.parse.quote(HERO_SVG) + '")'
+    st.session_state["_images"] = (f"fond : {'oui' if os.path.exists('fond.jpg') else 'non'}"
+                                   f" · bandeau : {src_hero or 'dessin'}")
     st.markdown(f"""
     <style>
     html, body, .stApp, [data-testid="stApp"], [data-testid="stAppViewContainer"] {{
@@ -196,4 +200,4 @@ if res:
     for msg in res["avertissements"]:
         st.warning(msg)
 
-st.caption(f"Interface v4 · Streamlit {st.__version__}")
+st.caption(f"Interface v5 · Streamlit {st.__version__} · images — {st.session_state.get('_images', '?')}")
